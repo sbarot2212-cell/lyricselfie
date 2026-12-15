@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1A1C1E">
 <title>LyricSelfie • Barot Labs</title>
+<link rel="manifest" href="manifest.json">
 <style>
 :root {
   --charcoal: #1A1C1E;
@@ -19,18 +23,20 @@ body {
   background: var(--charcoal);
   color: var(--cream);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif;
-  overflow: hidden;
   height: 100vh;
   height: 100dvh;
+  overflow: hidden;
 }
 #app { height: 100%; display: flex; flex-direction: column; }
 header {
   padding: 12px 16px;
+  padding-top: max(12px, env(safe-area-inset-top));
   background: var(--panel);
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #333;
+  flex-shrink: 0;
 }
 .logo { font-weight: 700; letter-spacing: 0.5px; }
 .logo span { color: var(--brass); }
@@ -38,16 +44,16 @@ header {
   background: transparent;
   border: 1px solid #444;
   color: var(--cream);
-  padding: 6px 14px;
+  padding: 8px 16px;
   border-radius: 20px;
   margin-left: 8px;
-  font-size: 14px;
+  font-size: 15px;
+  cursor: pointer;
 }
 .modes button.active { background: var(--brass); color: #000; border-color: var(--brass); }
 
 main { flex: 1; position: relative; overflow: hidden; }
 
-/* Selfie Mode */
 #selfie-view, #lyric-view {
   position: absolute;
   inset: 0;
@@ -70,7 +76,7 @@ main { flex: 1; position: relative; overflow: hidden; }
 }
 #lyrics-overlay {
   position: absolute;
-  bottom: 100px;
+  bottom: 120px;
   left: 0;
   right: 0;
   text-align: center;
@@ -83,7 +89,6 @@ main { flex: 1; position: relative; overflow: hidden; }
   line-height: 1.3;
   text-shadow: 0 2px 8px rgba(0,0,0,0.8);
   margin: 4px 0;
-  transition: all 0.2s;
 }
 .lyric-line.current {
   color: var(--brass);
@@ -93,63 +98,70 @@ main { flex: 1; position: relative; overflow: hidden; }
 .lyric-line.next { opacity: 0.6; font-size: 22px; }
 
 .controls {
-  height: 90px;
-  background: rgba(26,28,30,0.9);
+  height: 100px;
+  background: rgba(26,28,30,0.95);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 20px  max(10px, env(safe-area-inset-bottom));
+  flex-shrink: 0;
+}
+.control-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--cream);
+  font-size: 13px;
+  cursor: pointer;
+}
+.control-btn .circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #333;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  padding: 0 16px;
+  font-size: 24px;
 }
-#record-btn {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
+#record-btn .circle {
+  width: 72px;
+  height: 72px;
   background: var(--red);
   border: 4px solid white;
-  cursor: pointer;
-  position: relative;
 }
-#record-btn.recording {
+#record-btn.recording .circle {
   background: #fff;
   border-color: var(--red);
 }
-#record-btn.recording::after {
-  content: "";
+#status {
   position: absolute;
-  inset: 18px;
-  background: var(--red);
-  border-radius: 4px;
-}
-.icon-btn {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #333;
-  border: none;
-  color: var(--cream);
-  font-size: 20px;
-  cursor: pointer;
+  top: 80px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--green);
+  pointer-events: none;
+  padding: 0 16px;
 }
 
-/* Lyric Video Mode */
+/* Lyric mode */
 #lyric-view { background: var(--charcoal); padding: 16px; overflow-y: auto; }
-.upload-area {
-  border: 2px dashed #444;
-  border-radius: 12px;
-  padding: 24px;
-  text-align: center;
-  margin-bottom: 16px;
+.upload-area, textarea {
   background: var(--panel);
+  border: 1px solid #444;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
 }
 textarea {
   width: 100%;
-  height: 180px;
-  background: #111;
+  height: 160px;
   color: var(--cream);
-  border: 1px solid #444;
-  border-radius: 8px;
-  padding: 12px;
   font-size: 15px;
   resize: vertical;
 }
@@ -157,29 +169,15 @@ button.primary {
   background: var(--brass);
   color: #000;
   border: none;
-  padding: 12px 24px;
-  border-radius: 24px;
+  padding: 14px 28px;
+  border-radius: 28px;
   font-weight: 600;
+  font-size: 16px;
   cursor: pointer;
-  margin: 8px 4px;
-}
-button.secondary {
-  background: #333;
-  color: var(--cream);
-  border: none;
-  padding: 10px 20px;
-  border-radius: 24px;
-  cursor: pointer;
-}
-#preview-canvas {
   width: 100%;
-  max-height: 50vh;
-  background: #000;
-  border-radius: 12px;
-  margin-top: 16px;
+  margin: 8px 0;
 }
-
-.status { font-size: 13px; color: #aaa; margin-top: 8px; }
+.status-text { font-size: 14px; color: #aaa; margin: 8px 0; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -198,12 +196,24 @@ button.secondary {
     <div id="selfie-view" class="active">
       <div id="camera-container">
         <video id="camera" autoplay playsinline muted></video>
-        <div id="lyrics-overlay"></div>
+        <div id="lyrics-overlay">
+          <div class="lyric-line">Tap Load Song & Lyrics below</div>
+        </div>
+        <div id="status">Ready</div>
       </div>
       <div class="controls">
-        <button class="icon-btn" id="load-song-btn">🎵</button>
-        <button id="record-btn"></button>
-        <button class="icon-btn" id="lyrics-btn">📝</button>
+        <button class="control-btn" id="load-song-btn">
+          <div class="circle">🎵</div>
+          Load Song
+        </button>
+        <button class="control-btn" id="record-btn">
+          <div class="circle"></div>
+          Record
+        </button>
+        <button class="control-btn" id="lyrics-btn">
+          <div class="circle">📝</div>
+          Lyrics
+        </button>
       </div>
       <input type="file" id="audio-file" accept="audio/*" class="hidden">
       <audio id="song-player" preload="auto"></audio>
@@ -211,20 +221,15 @@ button.secondary {
 
     <!-- Lyric Video Mode -->
     <div id="lyric-view">
-      <h2>Lyric Video Studio</h2>
+      <h2 style="margin-top:0;">Lyric Video Studio</h2>
       <div class="upload-area">
-        <p>Upload song (great for Suno tracks)</p>
+        <p><strong>1. Upload song</strong> (Suno tracks work great)</p>
         <input type="file" id="lyric-audio" accept="audio/*">
       </div>
-      <label>Paste lyrics (one line per lyric line). For Suno / mumbled songs, paste the exact text:</label>
-      <textarea id="lyrics-input" placeholder="Paste your lyrics here...&#10;Each line will be timed."></textarea>
-      <div>
-        <button class="primary" id="tap-sync-btn">Tap-to-Sync (Recommended)</button>
-        <button class="secondary" id="parse-lrc-btn">Load LRC</button>
-      </div>
-      <div class="status" id="lyric-status">Upload audio + paste lyrics, then Tap-to-Sync for perfect accuracy on any track.</div>
-      <canvas id="preview-canvas" width="720" height="1280"></canvas>
-      <button class="primary" id="export-lyric-btn" style="margin-top:12px;">Export Lyric Video (coming soon)</button>
+      <p><strong>2. Paste exact lyrics</strong> (one line per line)</p>
+      <textarea id="lyrics-input" placeholder="Paste lyrics here...&#10;Line 1&#10;Line 2"></textarea>
+      <button class="primary" id="tap-sync-btn">3. Tap-to-Sync (best for accuracy)</button>
+      <div class="status-text" id="lyric-status">Upload audio + paste lyrics, then tap the button. Tap/click when each line starts.</div>
     </div>
   </main>
 </div>
@@ -232,16 +237,21 @@ button.secondary {
 <script>
 const state = {
   mode: 'selfie',
-  lyrics: [], // {time, text}
+  lyrics: [],
   currentLine: -1,
   recording: false,
   mediaRecorder: null,
   recordedChunks: [],
-  stream: null,
-  songUrl: null
+  stream: null
 };
 
-// Mode switching
+function setStatus(msg) {
+  const el = document.getElementById('status');
+  if (el) el.textContent = msg;
+  console.log(msg);
+}
+
+// Modes
 document.getElementById('mode-selfie').onclick = () => switchMode('selfie');
 document.getElementById('mode-lyric').onclick = () => switchMode('lyric');
 
@@ -258,40 +268,47 @@ function switchMode(m) {
 async function startCamera() {
   try {
     if (state.stream) return;
+    setStatus('Requesting camera...');
     state.stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: true
     });
     document.getElementById('camera').srcObject = state.stream;
+    setStatus('Camera ready • Load song + lyrics');
   } catch (e) {
-    alert('Camera permission needed. On iOS, use Safari and allow camera.');
+    setStatus('Camera blocked. Open this page over HTTPS (not Files app).');
+    alert('Camera needs a secure connection (https). Open the live web app instead of a local file.');
   }
 }
 
-// Audio load
-document.getElementById('load-song-btn').onclick = () => document.getElementById('audio-file').click();
+// Load song
+document.getElementById('load-song-btn').onclick = () => {
+  document.getElementById('audio-file').click();
+};
 document.getElementById('audio-file').onchange = e => {
   const file = e.target.files[0];
   if (!file) return;
-  state.songUrl = URL.createObjectURL(file);
+  const url = URL.createObjectURL(file);
   const player = document.getElementById('song-player');
-  player.src = state.songUrl;
+  player.src = url;
   player.load();
+  setStatus('Song loaded: ' + file.name);
 };
 
-// Lyrics load / sync
+// Lyrics
 document.getElementById('lyrics-btn').onclick = () => {
   const text = prompt('Paste lyrics (one line each) or LRC:');
-  if (text) loadLyrics(text);
+  if (text) {
+    loadLyrics(text);
+    setStatus('Lyrics loaded');
+  }
 };
 
 function loadLyrics(text) {
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-  // Simple LRC detect
   if (lines[0] && lines[0].includes('[')) {
     state.lyrics = parseLRC(text);
   } else {
-    // Even spacing for preview, user will tap-sync
     state.lyrics = lines.map((text, i) => ({ time: i * 3, text }));
   }
   updateLyricsDisplay();
@@ -310,7 +327,6 @@ function parseLRC(lrc) {
 
 function updateLyricsDisplay() {
   const overlay = document.getElementById('lyrics-overlay');
-  overlay.innerHTML = '';
   if (!state.lyrics.length) {
     overlay.innerHTML = '<div class="lyric-line">Load song + lyrics</div>';
     return;
@@ -324,7 +340,6 @@ function updateLyricsDisplay() {
   `;
 }
 
-// Sync lyrics to audio
 const player = document.getElementById('song-player');
 player.ontimeupdate = () => {
   if (!state.lyrics.length) return;
@@ -340,12 +355,12 @@ player.ontimeupdate = () => {
   }
 };
 
-// Recording
-document.getElementById('record-btn').onclick = async () => {
+// Record
+document.getElementById('record-btn').onclick = () => {
   if (!state.recording) {
-    // Start song + record
+    if (!player.src) return setStatus('Load a song first');
     player.currentTime = 0;
-    player.play();
+    player.play().catch(() => setStatus('Tap play or allow audio'));
     startRecording();
   } else {
     stopRecording();
@@ -353,9 +368,13 @@ document.getElementById('record-btn').onclick = async () => {
 };
 
 function startRecording() {
-  if (!state.stream) return alert('Camera not ready');
+  if (!state.stream) return setStatus('Camera not ready');
   state.recordedChunks = [];
-  state.mediaRecorder = new MediaRecorder(state.stream, { mimeType: 'video/webm' });
+  try {
+    state.mediaRecorder = new MediaRecorder(state.stream, { mimeType: 'video/webm' });
+  } catch (e) {
+    return setStatus('Recording not supported in this browser');
+  }
   state.mediaRecorder.ondataavailable = e => {
     if (e.data.size) state.recordedChunks.push(e.data);
   };
@@ -366,11 +385,13 @@ function startRecording() {
     a.href = url;
     a.download = 'lyricselfie.webm';
     a.click();
+    setStatus('Video downloaded');
     player.pause();
   };
   state.mediaRecorder.start();
   state.recording = true;
   document.getElementById('record-btn').classList.add('recording');
+  setStatus('Recording...');
 }
 
 function stopRecording() {
@@ -381,45 +402,51 @@ function stopRecording() {
   }
 }
 
-// Lyric mode - Tap to Sync
+// Tap-to-Sync
 document.getElementById('tap-sync-btn').onclick = startTapSync;
 
 function startTapSync() {
   const audioFile = document.getElementById('lyric-audio').files[0];
   const lyricsText = document.getElementById('lyrics-input').value.trim();
-  if (!audioFile || !lyricsText) return alert('Upload audio and paste lyrics first');
-
+  if (!audioFile || !lyricsText) {
+    alert('Upload audio and paste lyrics first');
+    return;
+  }
   const lines = lyricsText.split('\n').map(l => l.trim()).filter(Boolean);
   const audio = new Audio(URL.createObjectURL(audioFile));
   let idx = 0;
   const timed = [];
 
-  document.getElementById('lyric-status').textContent = 'Playing... Tap SPACE or click when each line starts';
+  document.getElementById('lyric-status').textContent = 'Playing... Tap the screen or press Space when each line starts';
 
   audio.play();
-  const onTap = () => {
+  const onTap = (e) => {
+    if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (idx < lines.length) {
       timed.push({ time: audio.currentTime, text: lines[idx] });
       idx++;
-      document.getElementById('lyric-status').textContent = `Synced ${idx}/${lines.length}`;
+      document.getElementById('lyric-status').textContent = `Synced ${idx} / ${lines.length}`;
       if (idx >= lines.length) {
         audio.pause();
         state.lyrics = timed;
-        document.getElementById('lyric-status').textContent = 'Sync complete! Switch to Selfie mode or preview.';
+        document.getElementById('lyric-status').textContent = 'Perfect! Switch to Selfie mode and record.';
         document.removeEventListener('keydown', keyHandler);
         document.removeEventListener('click', onTap);
-        // Copy to selfie mode
         updateLyricsDisplay();
       }
     }
   };
-  const keyHandler = e => { if (e.code === 'Space') { e.preventDefault(); onTap(); } };
+  const keyHandler = e => { if (e.code === 'Space') { e.preventDefault(); onTap(e); } };
   document.addEventListener('keydown', keyHandler);
   document.addEventListener('click', onTap);
 }
 
 // Init
-startCamera();
+if (window.isSecureContext) {
+  startCamera();
+} else {
+  setStatus('Open over HTTPS for camera (use the live web link)');
+}
 updateLyricsDisplay();
 </script>
 </body>
